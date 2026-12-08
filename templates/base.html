@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KMV{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="flex min-h-full flex-col bg-slate-950 text-slate-100">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-lg"
+  >
+    Skip to main content
+  </a>
+
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a href="{% url 'public:home' %}" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 text-sm font-bold text-slate-950 shadow-sm shadow-brand-500/25">
+          K
+        </span>
+        <span>KMV</span>
+      </a>
+
+      <nav aria-label="Main navigation" class="hidden items-center gap-1 md:flex">
+        <a
+          href="{% url 'public:home' %}"
+          class="nav-link {% if request.resolver_match.namespace == 'public' %}nav-link-active{% endif %}"
+          {% if request.resolver_match.namespace == 'public' %}aria-current="page"{% endif %}
+        >
+          Home
+        </a>
+        <a
+          href="{% url 'portal:dashboard' %}"
+          class="nav-link {% if request.resolver_match.namespace == 'portal' %}nav-link-active{% endif %}"
+          {% if request.resolver_match.namespace == 'portal' %}aria-current="page"{% endif %}
+        >
+          Portal
+        </a>
+        <a
+          href="{% url 'broker:dashboard' %}"
+          class="nav-link {% if request.resolver_match.namespace == 'broker' %}nav-link-active{% endif %}"
+          {% if request.resolver_match.namespace == 'broker' %}aria-current="page"{% endif %}
+        >
+          Broker
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="{% url 'portal:dashboard' %}"
+          class="hidden rounded-lg bg-brand-400 px-3.5 py-2 text-sm font-semibold text-slate-950 shadow-sm shadow-brand-500/20 transition-colors hover:bg-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 sm:inline-flex"
+        >
+          Client Portal
+        </a>
+
+        <button
+          type="button"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu"
+          class="inline-flex items-center justify-center rounded-lg p-2 text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 md:hidden"
+        >
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden border-t border-slate-800 bg-slate-900 md:hidden">
+      <nav aria-label="Mobile navigation" class="space-y-1 px-4 py-3">
+        <a
+          href="{% url 'public:home' %}"
+          class="nav-link flex w-full {% if request.resolver_match.namespace == 'public' %}nav-link-active{% endif %}"
+          {% if request.resolver_match.namespace == 'public' %}aria-current="page"{% endif %}
+        >
+          Home
+        </a>
+        <a
+          href="{% url 'portal:dashboard' %}"
+          class="nav-link flex w-full {% if request.resolver_match.namespace == 'portal' %}nav-link-active{% endif %}"
+          {% if request.resolver_match.namespace == 'portal' %}aria-current="page"{% endif %}
+        >
+          Portal
+        </a>
+        <a
+          href="{% url 'broker:dashboard' %}"
+          class="nav-link flex w-full {% if request.resolver_match.namespace == 'broker' %}nav-link-active{% endif %}"
+          {% if request.resolver_match.namespace == 'broker' %}aria-current="page"{% endif %}
+        >
+          Broker
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-900/60">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-slate-400 sm:flex-row sm:px-6 lg:px-8">
+      <p>&copy; {% now "Y" %} KMV. All rights reserved.</p>
+      <div class="flex items-center gap-4">
+        <a href="{% url 'public:home' %}" class="transition-colors hover:text-brand-300">Home</a>
+        <a href="{% url 'portal:dashboard' %}" class="transition-colors hover:text-brand-300">Portal</a>
+        <a href="{% url 'broker:dashboard' %}" class="transition-colors hover:text-brand-300">Broker</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const menu = document.getElementById('mobile-menu');
+      if (!toggle || !menu) return;
+
+      toggle.addEventListener('click', function () {
+        const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!isExpanded));
+        menu.classList.toggle('hidden');
+      });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
