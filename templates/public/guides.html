@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Mortgage Guides Library | Keesha Mortgage Vault{% endblock %}
+
+{% block content %}
+<section class="border-b border-slate-800/80 bg-slate-900/40 py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <span class="inline-flex items-center rounded-full bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-400">
+            Free Resource Library
+        </span>
+        <h1 class="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            KMV Mortgage &amp; Remortgage Guides
+        </h1>
+        <p class="mt-4 text-slate-400 max-w-2xl mx-auto text-base">
+            Actionable, jargon-free roadmaps crafted by KMV mortgage specialists to help you prepare your vault and secure the right deal.
+        </p>
+    </div>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="grid md:grid-cols-2 gap-8">
+        {% for guide in guides %}
+        <article class="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-8 flex flex-col justify-between transition">
+            <div>
+                <div class="flex items-center justify-between text-xs font-medium mb-5">
+                    <span class="bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-3 py-1 rounded-full">
+                        {{ guide.badge }}
+                    </span>
+                    <span class="text-slate-400">{{ guide.pages }}</span>
+                </div>
+
+                <h2 class="text-2xl font-bold text-white">{{ guide.title }}</h2>
+                <p class="mt-3 text-sm text-slate-400 leading-relaxed">{{ guide.description }}</p>
+
+                <ul class="mt-6 space-y-2.5 text-sm text-slate-300">
+                    {% for item in guide.highlights %}
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-cyan-400 font-bold mt-0.5">&#10003;</span>
+                        <span>{{ item }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <button
+                type="button"
+                onclick="openGateModal('{{ guide.slug }}', '{{ guide.title|escapejs }}')"
+                class="mt-8 w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-3 px-4 rounded-xl transition shadow-lg shadow-cyan-500/10">
+                Download Free PDF
+            </button>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Email Capture Gate Modal -->
+<div id="guideGateModal" role="dialog" aria-modal="true" aria-labelledby="modalGuideTitle"
+     class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 px-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+        <button type="button" onclick="closeGateModal()" aria-label="Close modal"
+                class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl leading-none">
+            &times;
+        </button>
+
+        <div id="modalFormState">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Instant PDF Access</span>
+            <h3 id="modalGuideTitle" class="text-xl font-bold text-white mt-1"></h3>
+            <p class="text-sm text-slate-400 mt-2">
+                Enter your first name and email address to unlock your free PDF copy immediately.
+            </p>
+
+            <form id="guideLeadForm" class="mt-6 space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="guide_slug" id="modalGuideSlug">
+
+                <div>
+                    <label for="firstName" class="block text-sm font-medium text-slate-300">First Name</label>
+                    <input type="text" id="firstName" name="first_name" required placeholder="e.g. Sarah"
+                           class="mt-1.5 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="leadEmail" class="block text-sm font-medium text-slate-300">Email Address</label>
+                    <input type="email" id="leadEmail" name="email" required placeholder="you@example.com"
+                           class="mt-1.5 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none">
+                </div>
+
+                <p id="modalError" class="text-xs text-rose-400 hidden"></p>
+
+                <button type="submit" id="modalSubmitBtn"
+                        class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 px-4 rounded-xl transition">
+                    Unlock &amp; Download PDF
+                </button>
+            </form>
+        </div>
+
+        <div id="modalSuccessState" class="hidden text-center py-4">
+            <div class="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto text-2xl font-bold">
+                &#10003;
+            </div>
+            <h3 class="text-xl font-bold text-white mt-4">Your Guide is Unlocked</h3>
+            <p class="text-sm text-slate-400 mt-2">Your download should begin automatically. If not, use the direct link below:</p>
+            <a id="directDownloadLink" href="#" download
+               class="mt-6 inline-block bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-semibold py-2.5 px-6 rounded-xl transition">
+                Download PDF Manually
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('guideGateModal');
+    const formState = document.getElementById('modalFormState');
+    const successState = document.getElementById('modalSuccessState');
+    const form = document.getElementById('guideLeadForm');
+    const errorEl = document.getElementById('modalError');
+
+    function openGateModal(slug, title) {
+        document.getElementById('modalGuideSlug').value = slug;
+        document.getElementById('modalGuideTitle').textContent = title;
+        errorEl.classList.add('hidden');
+        formState.classList.remove('hidden');
+        successState.classList.add('hidden');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeGateModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        form.reset();
+    }
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errorEl.classList.add('hidden');
+        const submitBtn = document.getElementById('modalSubmitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Unlocking...';
+
+        try {
+            const response = await fetch("{% url 'public:capture_guide_lead' %}", {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                errorEl.textContent = data.error || 'Please check your details and try again.';
+                errorEl.classList.remove('hidden');
+            } else {
+                const downloadLink = document.getElementById('directDownloadLink');
+                downloadLink.href = data.download_url;
+                formState.classList.add('hidden');
+                successState.classList.remove('hidden');
+
+                const tempLink = document.createElement('a');
+                tempLink.href = data.download_url;
+                tempLink.setAttribute('download', '');
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                tempLink.remove();
+            }
+        } catch (err) {
+            errorEl.textContent = 'Network error. Please try again.';
+            errorEl.classList.remove('hidden');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Unlock & Download PDF';
+        }
+    });
+</script>
+{% endblock %}
