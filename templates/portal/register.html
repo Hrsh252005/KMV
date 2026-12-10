@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Create Client Account | Keesha Mortgage Vault{% endblock %}
+
+{% block content %}
+<section class="min-h-[calc(100vh-10rem)] flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+        <div class="text-center">
+            <span class="inline-flex items-center rounded-full bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-400">
+                Client Onboarding
+            </span>
+            <h1 class="mt-3 text-2xl font-bold text-white">Create your KMV account</h1>
+            <p class="mt-1.5 text-sm text-slate-400">Set up your secure vault to upload documents and track your mortgage.</p>
+        </div>
+
+        <form method="post" class="mt-6 space-y-4" novalidate>
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="id_first_name" class="block text-sm font-medium text-slate-300">First Name</label>
+                    <input type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}" required
+                           class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                    {% if form.first_name.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.first_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="id_last_name" class="block text-sm font-medium text-slate-300">Last Name</label>
+                    <input type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}" required
+                           class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                    {% if form.last_name.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.last_name.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label for="id_email" class="block text-sm font-medium text-slate-300">Email Address</label>
+                <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required
+                       placeholder="you@example.com"
+                       class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none">
+                {% if form.email.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.email.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label for="id_password" class="block text-sm font-medium text-slate-300">Password</label>
+                <input type="password" name="password" id="id_password" required
+                       class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                {% if form.password.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.password.errors.0 }}</p>{% endif %}
+
+                <!-- Password Strength Meter -->
+                <div class="mt-2.5">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="text-slate-400">Password strength</span>
+                        <span id="strengthLabel" class="font-semibold text-slate-500">Enter password</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden flex gap-1">
+                        <div id="bar1" class="h-full w-1/4 bg-slate-800 transition-colors"></div>
+                        <div id="bar2" class="h-full w-1/4 bg-slate-800 transition-colors"></div>
+                        <div id="bar3" class="h-full w-1/4 bg-slate-800 transition-colors"></div>
+                        <div id="bar4" class="h-full w-1/4 bg-slate-800 transition-colors"></div>
+                    </div>
+                    <ul class="mt-2 grid grid-cols-2 gap-1 text-[11px] text-slate-400">
+                        <li id="ruleLength">&#9675; 8+ characters</li>
+                        <li id="ruleCase">&#9675; Upper &amp; lowercase</li>
+                        <li id="ruleNumber">&#9675; At least 1 number</li>
+                        <li id="ruleSpecial">&#9675; Special character</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div>
+                <label for="id_confirm_password" class="block text-sm font-medium text-slate-300">Confirm Password</label>
+                <input type="password" name="confirm_password" id="id_confirm_password" required
+                       class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                {% if form.confirm_password.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.confirm_password.errors.0 }}</p>{% endif %}
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 px-4 rounded-xl transition shadow-lg shadow-cyan-500/10">
+                Create Account
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-400">
+            Already have an account?
+            <a href="{% url 'portal:login' %}" class="font-semibold text-cyan-400 hover:text-cyan-300">Sign in</a>
+        </p>
+    </div>
+</section>
+
+<script>
+    const pwdInput = document.getElementById('id_password');
+    const strengthLabel = document.getElementById('strengthLabel');
+    const bars = [
+        document.getElementById('bar1'),
+        document.getElementById('bar2'),
+        document.getElementById('bar3'),
+        document.getElementById('bar4'),
+    ];
+
+    function toggleRule(id, passed) {
+        const el = document.getElementById(id);
+        el.className = passed ? 'text-cyan-400 font-medium' : 'text-slate-400';
+        el.innerHTML = (passed ? '&#10003; ' : '&#9675; ') + el.textContent.slice(2);
+    }
+
+    pwdInput.addEventListener('input', function () {
+        const val = pwdInput.value;
+        const checks = {
+            length: val.length >= 8,
+            case: /[a-z]/.test(val) && /[A-Z]/.test(val),
+            number: /\d/.test(val),
+            special: /[^A-Za-z0-9]/.test(val),
+        };
+
+        toggleRule('ruleLength', checks.length);
+        toggleRule('ruleCase', checks.case);
+        toggleRule('ruleNumber', checks.number);
+        toggleRule('ruleSpecial', checks.special);
+
+        const score = Object.values(checks).filter(Boolean).length;
+        const levels = [
+            { text: 'Enter password', color: 'bg-slate-800', textClass: 'text-slate-500' },
+            { text: 'Weak', color: 'bg-rose-500', textClass: 'text-rose-400' },
+            { text: 'Fair', color: 'bg-amber-500', textClass: 'text-amber-400' },
+            { text: 'Good', color: 'bg-cyan-500', textClass: 'text-cyan-400' },
+            { text: 'Strong', color: 'bg-emerald-400', textClass: 'text-emerald-400' },
+        ];
+
+        const active = val.length === 0 ? levels[0] : levels[Math.max(1, score)];
+        strengthLabel.textContent = active.text;
+        strengthLabel.className = 'font-semibold ' + active.textClass;
+
+        bars.forEach((bar, idx) => {
+            bar.className = 'h-full w-1/4 rounded-full transition-colors ' + (val.length > 0 && idx < Math.max(1, score) ? active.color : 'bg-slate-800');
+        });
+    });
+</script>
+{% endblock %}

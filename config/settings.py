@@ -140,3 +140,21 @@ if sys.version_info >= (3, 14):
         return duplicate
 
     BaseContext.__copy__ = _base_context_copy
+
+# config/settings.py
+AUTHENTICATION_BACKENDS = [
+    'apps.core.backends.EmailBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+LOGIN_URL = 'portal:login'
+LOGIN_REDIRECT_URL = 'portal:dashboard'
+LOGOUT_REDIRECT_URL = 'portal:login'
+
+# Keep session alive for 30 days when "Remember me" is checked
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # Overridden per-login when Remember Me is ticked
+
+# Development email backend (prints password reset links directly to your terminal)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'Keesha Mortgage Vault <noreply@keeshamortgagevault.com>'
