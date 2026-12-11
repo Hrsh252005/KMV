@@ -7,6 +7,8 @@ app_name = 'portal'
 
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
+    path('vault/upload/', views.upload_document, name='upload_document'),
+    path('vault/delete/<int:doc_id>/', views.delete_document, name='delete_document'),
     path('login/', views.client_login, name='login'),
     path('register/', views.client_register, name='register'),
     path('logout/', views.client_logout, name='logout'),

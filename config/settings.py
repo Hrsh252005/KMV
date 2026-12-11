@@ -158,3 +158,6 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # Overridden per-login when Remember Me 
 # Development email backend (prints password reset links directly to your terminal)
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'Keesha Mortgage Vault <noreply@keeshamortgagevault.com>'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

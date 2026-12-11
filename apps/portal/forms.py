@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
+from .models import VaultDocument
 
 User = get_user_model()
 
@@ -65,3 +66,8 @@ class ClientRegistrationForm(forms.Form):
         if p1 and p2 and p1 != p2:
             self.add_error('confirm_password', 'Passwords do not match.')
         return cleaned_data
+
+class VaultDocumentUploadForm(forms.ModelForm):
+    class Meta:
+        model = VaultDocument
+        fields = ['category', 'file']

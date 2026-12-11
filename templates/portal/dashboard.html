@@ -1,10 +1,121 @@
 {% extends "base.html" %}
-
-{% block title %}KMV — Client Portal{% endblock %}
+{% block title %}Mortgage Document Vault | Keesha Mortgage Vault{% endblock %}
 
 {% block content %}
-<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-  <h1 class="text-3xl font-bold tracking-tight text-white">Client Portal</h1>
-  <p class="mt-3 text-slate-300">Portal workspace placeholder.</p>
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header & Compliance Progress Bar -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+            <span class="inline-flex items-center rounded-full bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-400">
+                UK Compliance Vault
+            </span>
+            <h1 class="mt-2.5 text-2xl sm:text-3xl font-bold text-white">
+                Welcome back, {{ request.user.first_name|default:request.user.email }}
+            </h1>
+            <p class="mt-1 text-sm text-slate-400">
+                Upload your mandatory KYC and income verification documents below (PDF, JPG, or PNG up to 10 MB).
+            </p>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-5 py-4 min-w-[220px]">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+                <span>Compliance Slots</span>
+                <span class="text-cyan-400 font-bold">{{ completed_slots }} / {{ total_slots }} Ready</span>
+            </div>
+            <div class="mt-2 h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-cyan-500 rounded-full transition-all"
+                     style="width: {% widthratio completed_slots total_slots 100 %}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Feedback Messages -->
+    {% if messages %}
+    <div class="mt-6 space-y-2">
+        {% for message in messages %}
+        <div class="rounded-xl px-4 py-3 text-sm border {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/30 text-rose-300{% else %}bg-emerald-500/10 border-emerald-500/30 text-emerald-300{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- 4 UK Compliance Slots Grid -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for slot in slots %}
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold tracking-wider uppercase text-cyan-400">Slot {{ slot.number }}</span>
+                        <h2 class="mt-1 text-lg font-bold text-white">{{ slot.title }}</h2>
+                    </div>
+                    {% if slot.documents %}
+                        <span class="inline-flex items-center rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
+                            {{ slot.documents|length }} Uploaded
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                            Required
+                        </span>
+                    {% endif %}
+                </div>
+
+                <p class="mt-2 text-xs text-slate-400 leading-relaxed">{{ slot.guidance }}</p>
+
+                <!-- Uploaded Files List for This Slot -->
+                {% if slot.documents %}
+                <ul class="mt-4 space-y-2.5">
+                    {% for doc in slot.documents %}
+                    <li class="flex items-center justify-between gap-3 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5">
+                        <div class="min-w-0">
+                            <a href="{{ doc.file.url }}" target="_blank" rel="noopener"
+                               class="block truncate text-sm font-medium text-slate-200 hover:text-cyan-400 transition">
+                                {{ doc.original_filename }}
+                            </a>
+                            <div class="mt-0.5 flex items-center gap-2 text-[11px]">
+                                <span class="text-slate-500">{{ doc.uploaded_at|date:"d M Y" }}</span>
+                                <span>&bull;</span>
+                                {% if doc.status == 'approved' %}
+                                    <span class="text-emerald-400 font-semibold">Verified</span>
+                                {% elif doc.status == 'rejected' %}
+                                    <span class="text-rose-400 font-semibold">Action Required{% if doc.reviewer_note %}: {{ doc.reviewer_note }}{% endif %}</span>
+                                {% else %}
+                                    <span class="text-cyan-400 font-medium">Pending Review</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if doc.status != 'approved' %}
+                        <form method="post" action="{% url 'portal:delete_document' doc.id %}">
+                            {% csrf_token %}
+                            <button type="submit" title="Remove file"
+                                    class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-slate-900 transition">
+                                Remove
+                            </button>
+                        </form>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <!-- Upload Form for This Compliance Slot -->
+            <form method="post" action="{% url 'portal:upload_document' %}" enctype="multipart/form-data"
+                  class="mt-5 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                {% csrf_token %}
+                <input type="hidden" name="category" value="{{ slot.key }}">
+                <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required
+                       class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-cyan-400 hover:file:bg-slate-700 cursor-pointer">
+                <button type="submit"
+                        class="shrink-0 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-xl transition">
+                    Upload
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}
